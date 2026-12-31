@@ -1,80 +1,78 @@
-import java.util.Scanner;
+import java.util.*;
 
 public class TicTacToe {
-    private static char[][] board = new char[3][3];
-    private static char currentPlayer = 'X';
-
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-        initBoard();
-        boolean gameEnded = false;
+        Scanner sc = new Scanner(System.in);
+        boolean playAgain = true;
 
-        System.out.println("=== Two-Player Tic-Tac-Toe ===");
-        printBoard();
+        while (playAgain) {
+            char[] board = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
+            char turn = 'X';
+            int moves = 0;
+            boolean won = false;
 
-        while (!gameEnded) {
-            System.out.print("Player " + currentPlayer + ", enter row (1-3) and column (1-3): ");
-            int row = scanner.nextInt() - 1;
-            int col = scanner.nextInt() - 1;
+            while (moves < 9 && !won) {
+                showBoard(board);
+                System.out.print("Player " + turn + ", choose a slot (1-9): ");
 
-            if (row < 0 || row > 2 || col < 0 || col > 2 || board[row][col] != ' ') {
-                System.out.println("Invalid move! Try again.");
-                continue;
+                if (!sc.hasNextInt()) {
+                    System.out.println("Please enter a valid number.");
+                    sc.next();
+                    continue;
+                }
+
+                int slot = sc.nextInt();
+
+                if (slot < 1 || slot > 9 || board[slot - 1] == 'X' || board[slot - 1] == 'O') {
+                    System.out.println("Slot not available. Try again.");
+                    continue;
+                }
+
+                board[slot - 1] = turn;
+                moves++;
+
+                if (hasWon(board, turn)) {
+                    showBoard(board);
+                    System.out.println("Player " + turn + " wins!");
+                    won = true;
+                } else if (moves == 9) {
+                    showBoard(board);
+                    System.out.println("Game is a draw.");
+                } else {
+                    turn = (turn == 'X') ? 'O' : 'X';
+                }
             }
 
-            board[row][col] = currentPlayer;
-            printBoard();
-
-            if (checkWin()) {
-                System.out.println("Player " + currentPlayer + " wins!");
-                gameEnded = true;
-            } else if (isBoardFull()) {
-                System.out.println("It's a draw!");
-                gameEnded = true;
-            } else {
-                currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
-            }
+            System.out.print("Play again? (yes/no): ");
+            String answer = sc.next();
+            playAgain = answer.equalsIgnoreCase("yes");
         }
-        scanner.close();
+
+        sc.close();
     }
 
-    private static void initBoard() {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                board[i][j] = ' ';
-            }
-        }
+    static void showBoard(char[] b) {
+        System.out.println();
+        System.out.println(" " + b[0] + " | " + b[1] + " | " + b[2]);
+        System.out.println("---+---+---");
+        System.out.println(" " + b[3] + " | " + b[4] + " | " + b[5]);
+        System.out.println("---+---+---");
+        System.out.println(" " + b[6] + " | " + b[7] + " | " + b[8]);
+        System.out.println();
     }
 
-    private static void printBoard() {
-        System.out.println("-------------");
-        for (int i = 0; i < 3; i++) {
-            System.out.print("| ");
-            for (int j = 0; j < 3; j++) {
-                System.out.print(board[i][j] + " | ");
-            }
-            System.out.println("\n-------------");
-        }
-    }
+    static boolean hasWon(char[] b, char p) {
+        int[][] lines = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8},
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8},
+            {0, 4, 8}, {2, 4, 6}
+        };
 
-    private static boolean checkWin() {
-        for (int i = 0; i < 3; i++) {
-            if (board[i][0] == currentPlayer && board[i][1] == currentPlayer && board[i][2] == currentPlayer)
+        for (int[] line : lines) {
+            if (b[line[0]] == p && b[line[1]] == p && b[line[2]] == p) {
                 return true;
-            if (board[0][i] == currentPlayer && board[1][i] == currentPlayer && board[2][i] == currentPlayer)
-                return true;
-        }
-        if (board[0][0] == currentPlayer && board[1][1] == currentPlayer && board[2][2] == currentPlayer)
-            return true;
-        return board[0][2] == currentPlayer && board[1][1] == currentPlayer && board[2][0] == currentPlayer;
-    }
-
-    private static boolean isBoardFull() {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-                if (board[i][j] == ' ') return false;
             }
         }
-        return true;
+        return false;
     }
 }
